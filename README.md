@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="figur/animasi_hasil.gif" width="820" alt="Animasi hasil: batang rerata macro F1 per skenario, titik menandakan tiap run">
+<img src="figur/animasi_hasil.svg" width="820" alt="Animasi hasil: batang rerata macro F1 per skenario, titik menandakan tiap run">
 
 
 # Klasifikasi 7 Kelas Lesi Kulit
@@ -98,7 +98,7 @@ kode/      notebook Colab SEL 0-8 · skripsi_run.py (worker) · split_lesi.py (p
 split/     train.txt · val.txt · test.txt · split.json          (split beku level lesi)
 sampel/    28 citra contoh (4 per kelas, dari testing set) + MANIFEST.csv + SHA256SUMS
 hasil/     results/S1..S5/seed_*/hasil.json + history.csv · hasil_statistik.json · auc_per_skenario.json
-figur/     animasi_hasil.gif/.mp4 + animasi_angka.json · confusion matrix · kurva · Grad-CAM
+figur/     animasi_hasil.svg (figur utama) · .gif/.mp4 (cadangan) · confusion matrix · kurva · Grad-CAM
 skrip/     verifikasi_metrik.py · ringkas_hasil.py · ambil_sampel.py
 ```
 
@@ -119,7 +119,8 @@ make test                            # menjalankan ketiga pemeriksaan di bawah s
 python3 skrip/verifikasi_metrik.py   # hitung ulang macro F1 & accuracy dari label prediksi → 45/45 lulus
 python3 skrip/ringkas_hasil.py       # reproduksi tabel agregat di atas
 python3 skrip/verifikasi_angka_figur.py  # cek tiap angka di animasi == hitung ulang dari prediksi mentah
-python3 skrip/verifikasi_piksel_figur.py # cek posisi setiap titik di gambar == nilai run-nya (piksel)
+python3 skrip/verifikasi_piksel_figur.py # cek posisi setiap titik di GIF == nilai run-nya (piksel)
+python3 skrip/verifikasi_svg.py       # cek angka, posisi titik, dan aturan gerak figur SVG
 python3 skrip/buat_animasi.py        # membuat ulang figur/animasi_hasil.gif + .mp4 dari 45 berkas hasil.json
 ```
 

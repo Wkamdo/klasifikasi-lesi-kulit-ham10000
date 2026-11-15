@@ -1,6 +1,6 @@
-.PHONY: test verifikasi agregat angka piksel animasi
+.PHONY: test verifikasi agregat angka piksel svg animasi
 
-test: verifikasi agregat angka piksel animasi   ## semua pemeriksaan repo (stdlib saja, tanpa instalasi)
+test: verifikasi agregat angka piksel svg animasi   ## semua pemeriksaan repo (stdlib saja, tanpa instalasi)
 
 verifikasi:            ## hitung ulang metrik 45 run dari label prediksi (harus 45/45)
 	python3 skrip/verifikasi_metrik.py
@@ -14,5 +14,9 @@ angka:                 ## cek angka yang digambar di animasi == hitungan ulang d
 piksel:                ## cek posisi titik di gambar == nilai tiap run (piksel)
 	python3 skrip/verifikasi_piksel_figur.py
 
+svg:                   ## cek figur SVG: angka, posisi titik, dan aturan geraknya
+	python3 skrip/verifikasi_svg.py
+
 animasi:               ## regenerate figur/animasi_hasil.gif + .mp4 dari hasil.json (deterministik)
 	python3 skrip/buat_animasi.py
+	python3 skrip/buat_figur_svg.py
