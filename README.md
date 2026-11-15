@@ -29,6 +29,11 @@ Kode, split beku, dan **45 luaran run** (5 skenario × 9 seed) dari skripsi klas
 multi-kelas lesi kulit. Setiap angka di bawah dapat dihitung ulang dari berkas di
 repositori ini **tanpa melatih ulang model** — prediksi mentah ikut disertakan.
 
+> **Demo web & bobot model.** Aplikasi demo (Streamlit + Grad-CAM) ada di repositori terpisah
+> `demo-lesi-kulit`. Bobot skenario usulan tersedia di Hugging Face Hub
+> [`wkamdo/efficientnetb4-lesi-kulit-ham10000`](https://huggingface.co/wkamdo/efficientnetb4-lesi-kulit-ham10000)
+> (lisensi `cc-by-nc-4.0`) — yang dipublikasikan hanya S5, bobot S1 hanya lokal.
+
 > **Temuan utama.** Baseline S1 justru tertinggi pada macro F1 (0,6768 ± 0,0111),
 > sementara skenario usulan S5 berada di peringkat ketiga (0,6558 ± 0,0335).
 > Uji lanjut menunjukkan **class weight** berpengaruh signifikan (p = 0,0039),
