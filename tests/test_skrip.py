@@ -62,8 +62,16 @@ class UjiGeometriFigur(unittest.TestCase):
         self.assertAlmostEqual(svg_mod.y_dari(svg_mod.Y0), svg_mod.BAWAH, places=9)
         self.assertAlmostEqual(svg_mod.y_dari(svg_mod.Y1), svg_mod.ATAS, places=9)
 
-    def test_panel_tidak_menutupi_plot(self):
-        self.assertGreater(svg_mod.PANEL_X, svg_mod.KANAN + 20)
+    def test_margin_simetris(self):
+        # panel pindah ke bawah: yang menjaga kerapian sekarang margin kiri = kanan
+        self.assertEqual(svg_mod.KIRI, svg_mod.W - svg_mod.KANAN)
+
+    def test_baris_bawah_tidak_sesak(self):
+        self.assertGreater(svg_mod.SKEN_Y, svg_mod.BAWAH + 20)
+        self.assertGreater(svg_mod.SD_Y, svg_mod.SKEN_Y + 16)
+        self.assertGreater(svg_mod.BARIS_Y - 38, svg_mod.SD_Y + 30)
+        self.assertGreater(svg_mod.FOOTER_Y, svg_mod.BARIS_Y + 56)
+        self.assertLess(svg_mod.FOOTER_Y, svg_mod.H - 20)
 
     def test_titik_tetap_di_kolom(self):
         slot = (svg_mod.KANAN - svg_mod.KIRI) / 5
