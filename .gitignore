@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Dataset & cache praproses (bangun ulang lewat SEL 0-2)
+dataset/
+cache/
+*.npy
+
+# Bobot model (besar, tidak disertakan)
+*.h5
+*.keras
+*.pth
+*.pt
+models/
+
+# Kredensial
+.env
+kaggle.json
+.kaggle/
+
+# Sistem
+.DS_Store
+Thumbs.db

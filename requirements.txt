@@ -1,0 +1,20 @@
+# Dependensi inti untuk menjalankan notebook pelatihan (kode/SKRIPSI_pelatihan.ipynb)
+# di Google Colab, runtime GPU T4, presisi campuran float16.
+# Versi dipatok sama persis dengan lingkungan saat eksperimen dijalankan.
+#
+# Skrip di folder skrip/ (verifikasi metrik, ringkasan hasil, pengambil sampel)
+# HANYA memakai pustaka standar Python 3 — tidak perlu instalasi apa pun.
+#
+# arsip-pip-freeze-sesi-pelatihan.txt = pip freeze utuh (733 paket) dari sesi
+# eksperimen, termasuk paket khusus runtime Colab. Fungsinya arsip
+# reproduksibilitas, bukan untuk `pip install` di mesin lokal.
+
+tensorflow==2.21.0
+keras==3.13.2
+numpy==2.4.6
+pandas==2.2.3
+opencv-python==5.0.0.93
+scikit-learn==1.6.1
+scipy==1.16.3
+matplotlib==3.10.0
+pillow==11.3.0

@@ -1,0 +1,10 @@
+peneliti,tahun,dataset,arsitektur,jenis,accuracy,macro_f1,auc,catatan,set_evaluasi
+Khalid dkk. (2026),2026,HAM10000,EfficientNetB4 (tanpa attention),baseline,90.62,0.7941,0.9812,baris baseline Tabel VIII Khalid,test
+Khalid dkk. (2026),2026,HAM10000,EfficientNetB4 + 3D Soft Attention + MixUp + focal loss,dengan modul,93.09,0.8352,0.9901,"model usulan Khalid, 21,03 juta parameter",test
+Zhao (2025),2025,HAM10000,EfficientNetB4 + focal loss + Grad-CAM,baseline,76.2,,0.943,"akurasi lebih rendah dari ResNet50 (77,11%), unggul di AUC",test
+Harahap dkk. (2024),2024,HAM10000,EfficientNet B0–B7 (B4 terbaik),baseline,79.69,,,varian B4 terbaik di antara keluarga EfficientNet,test
+Musthafa dkk. (2024),2024,HAM10000,CNN + Adam + checkpoint,lain,97.78,,,"precision 97,9 / recall 97,9 / F2 97,8",test
+Pavel dkk. (2025),2025,HAM10000,Knowledge distillation + layer fusion,lain,95.88,0.9591,0.9902,"F1 95,91 / AUC 99,02",test
+Efat (2026),2026,HAM10000,Tri-Attention scalable EfficientNet + ensemble TS-GRA,dengan modul,94.57,,,ensemble 3 tahap,test
+Shah dkk. (2024),2024,HAM10000,CNN + Particle Swarm Optimization,lain,86.1,,,"98,5% pada ISIC 2018, 86,1% pada HAM10000",test
+Penelitian ini (S5),2026,HAM10000,EfficientNetB4 + class weight + focal loss + MixUp,usulan,81.33,0.6558,0.9582,"mean 9 seed, split lesion-aware 80:10:10",test (9 seed)

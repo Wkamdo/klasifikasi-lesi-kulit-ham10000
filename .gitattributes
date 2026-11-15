@@ -1,0 +1,5 @@
+# notebook & teks: samakan akhir baris
+*.ipynb text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
