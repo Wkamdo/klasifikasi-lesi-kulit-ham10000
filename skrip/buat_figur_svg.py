@@ -62,6 +62,11 @@ def muat():
     return data, jam, epoch
 
 
+def y_dari(nilai):
+    """Nilai metrik -> koordinat y di dalam area plot."""
+    return BAWAH - (nilai - Y0) / (Y1 - Y0) * (BAWAH - ATAS)
+
+
 def kf(nama, mulai, selesai, properti, nilai_awal, nilai_akhir, keluar_mulai=97.0):
     """Keyframes: properti berubah dari nilai_awal->nilai_akhir pada jendela %,
     tetap sampai keluar_mulai, lalu kembali ke nilai_awal (loop rapat)."""
@@ -86,7 +91,6 @@ def main():
     lebar_bar = slot * 0.44                    # 65 px
     geser_titik = lebar_bar * 0.10             # +-26 px dari pusat kolom
 
-    y = lambda nilai: BAWAH - (nilai - Y0) / (Y1 - Y0) * (BAWAH - ATAS)
 
     # --- CSS: semua jendela waktu dihitung dari timeline 20 s ---
     css = []
@@ -138,9 +142,9 @@ def main():
     # sumbu + kisi
     sumbu = ['<g class="anim axisIn">']
     for v in (0.55, 0.58, 0.61, 0.64, 0.67, 0.70):
-        sumbu.append(f'<line x1="{KIRI - 12}" y1="{y(v):.1f}" x2="{KANAN}" y2="{y(v):.1f}" '
+        sumbu.append(f'<line x1="{KIRI - 12}" y1="{y_dari(v):.1f}" x2="{KANAN}" y2="{y_dari(v):.1f}" '
                      f'stroke="{GRID}" stroke-width="1"/>')
-        sumbu.append(f'<text x="{KIRI - 22}" y="{y(v) + 6:.1f}" text-anchor="end" '
+        sumbu.append(f'<text x="{KIRI - 22}" y="{y_dari(v) + 6:.1f}" text-anchor="end" '
                      f'font-family="{MONO}" font-size="17" fill="{DIM}">{v:.2f}</text>')
     sumbu.append(f'<line x1="{KIRI}" y1="{BAWAH + 2}" x2="{KANAN}" y2="{BAWAH + 2}" '
                  f'stroke="{GRID}" stroke-width="1"/>')
@@ -154,13 +158,13 @@ def main():
         ringkasan[s] = (rerata, sd)
         cx = KIRI + slot * (i + 0.5)
         x0 = cx - lebar_bar / 2
-        yt = y(rerata)
+        yt = y_dari(rerata)
         warna = AMBER if s == "S1" else (BIRU if s == "S5" else ABU)
 
         bagian.append(f'<rect class="anim bar bar{i}" x="{x0:.1f}" y="{yt:.1f}" '
                       f'width="{lebar_bar:.1f}" height="{BAWAH - yt:.1f}" rx="6" fill="{warna}"/>')
 
-        ya, yb = y(min(Y1, rerata + sd)), y(max(Y0, rerata - sd))
+        ya, yb = y_dari(min(Y1, rerata + sd)), y_dari(max(Y0, rerata - sd))
         bagian.append(f'<g class="anim sdIn">'
                       f'<line x1="{cx:.1f}" y1="{ya:.1f}" x2="{cx:.1f}" y2="{yb:.1f}" '
                       f'stroke="{FG}" stroke-width="2"/>'
@@ -171,7 +175,7 @@ def main():
 
         for j, nilai in enumerate(v):
             gx = cx + (j - (len(v) - 1) / 2) * geser_titik
-            bagian.append(f'<circle class="anim dot{j}" cx="{gx:.1f}" cy="{y(nilai):.1f}" r="4.6" '
+            bagian.append(f'<circle class="anim dot{j}" cx="{gx:.1f}" cy="{y_dari(nilai):.1f}" r="4.6" '
                           f'fill="{FG}" stroke="{BG}" stroke-width="1.2"/>')
 
         # label: di atas tutup simpangan baku, dijamin tidak menabrak

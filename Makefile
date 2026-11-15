@@ -1,6 +1,9 @@
-.PHONY: test verifikasi agregat angka piksel svg animasi
+.PHONY: test unit verifikasi agregat angka piksel svg animasi
 
-test: verifikasi agregat angka piksel svg animasi   ## semua pemeriksaan repo (stdlib saja, tanpa instalasi)
+test: unit verifikasi agregat angka piksel svg animasi   ## semua pemeriksaan repo
+
+unit:                  ## uji unit fungsi murni (macro F1, geometri figur)
+	python3 -m unittest discover
 
 verifikasi:            ## hitung ulang metrik 45 run dari label prediksi (harus 45/45)
 	python3 skrip/verifikasi_metrik.py
