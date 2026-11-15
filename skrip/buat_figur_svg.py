@@ -35,9 +35,10 @@ import statistics
 AKAR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KELUAR = os.path.join(AKAR, "figur", "animasi_hasil.svg")
 
-W, H = 1200, 760
-KIRI, KANAN, ATAS, BAWAH = 120, 860, 172, 618
-PANEL_X, PANEL_Y = 890, 172
+W, H = 1200, 820
+KIRI, KANAN, ATAS, BAWAH = 90, 1110, 180, 560   # margin kiri = kanan (simetris)
+SKEN_Y, SD_Y = 592, 618                         # label skenario & simpangan baku
+BARIS_Y, FOOTER_Y = 712, 786                    # baris peringkat di BAWAH chart
 Y0, Y1 = 0.55, 0.72
 DURASI = 20.0
 BG = "#0d1117"
@@ -57,8 +58,8 @@ def muat():
     for p in sorted(glob.glob(os.path.join(AKAR, "hasil", "results", "S*", "seed_*", "hasil.json"))):
         d = json.load(open(p))
         data.setdefault(d["skenario"], []).append(d["test_macro_f1"])
-        jam += d.get("durasi_tidak_ada", 0.0) if False else d.get("durasi_detik", 0.0) / 3600
-        epoch += d.get("dijalankan_tidak_ada", 0) if False else d.get("epoch_dijalankan", 0)
+        jam += d.get("durasi_detik", 0.0) / 3600
+        epoch += d.get("epoch_dijalankan", 0)
     return data, jam, epoch
 
 
@@ -76,19 +77,14 @@ def kf(nama, mulai, selesai, properti, nilai_awal, nilai_akhir, keluar_mulai=97.
             f"100%{{{properti}:{nilai_awal}}}}}")
 
 
-def kf_inti(nama, properti, nilai):
-    """Untuk lapisan yang hanya muncul (tanpa perubahan gerak)."""
-    return kf(nama, 0, 0, properti, nilai, nilai)
-
-
 def main():
     data, jam, epoch = muat()
     urut = sorted(data)
     if urut != ["S1", "S2", "S3", "S4", "S5"] or sum(len(v) for v in data.values()) != 45:
         raise SystemExit("data tidak lengkap: butuh 5 skenario x 9 seed")
 
-    slot = (KANAN - KIRI) / len(urut)          # 148 px
-    lebar_bar = slot * 0.44                    # 65 px
+    slot = (KANAN - KIRI) / len(urut)          # 204 px
+    lebar_bar = slot * 0.44                    # 90 px
     geser_titik = lebar_bar * 0.10             # +-26 px dari pusat kolom
 
 
@@ -134,9 +130,10 @@ def main():
               gaya,
               f'<rect width="{W}" height="{H}" fill="{BG}"/>',
               f'<g class="anim judulIn">'
-              f'<text x="60" y="60" font-family="{FONT}" font-size="36" font-weight="700" '
-              f'fill="{FG}">Macro F1 pada data uji</text>'
-              f'<text x="60" y="98" font-family="{FONT}" font-size="20" fill="{DIM}">'
+              f'<text x="{W / 2}" y="64" text-anchor="middle" font-family="{FONT}" '
+              f'font-size="36" font-weight="700" fill="{FG}">Macro F1 pada data uji</text>'
+              f'<text x="{W / 2}" y="102" text-anchor="middle" font-family="{FONT}" '
+              f'font-size="20" fill="{DIM}">'
               f'45 run · 5 skenario × 9 seed · batang = rerata, titik = tiap run</text></g>']
 
     # sumbu + kisi
@@ -185,9 +182,9 @@ def main():
                       f'<text x="{cx:.1f}" y="{y_lab:.1f}" text-anchor="middle" '
                       f'font-family="{MONO}" font-size="20" fill="{FG}">'
                       f'{f"{rerata:.4f}".replace(".", ",")}</text>'
-                      f'<text x="{cx:.1f}" y="{BAWAH + 26}" text-anchor="middle" '
+                      f'<text x="{cx:.1f}" y="{SKEN_Y}" text-anchor="middle" '
                       f'font-family="{FONT}" font-size="22" font-weight="700" fill="{FG}">{s}</text>'
-                      f'<text x="{cx:.1f}" y="{BAWAH + 54}" text-anchor="middle" '
+                      f'<text x="{cx:.1f}" y="{SD_Y}" text-anchor="middle" '
                       f'font-family="{MONO}" font-size="17" fill="{DIM}">'
                       f'± {f"{sd:.4f}".replace(".", ",")}</text></g>')
 
@@ -204,34 +201,40 @@ def main():
                       f'font-family="{FONT}" font-size="17" fill="{warna}">'
                       f'{"baseline" if s == "S1" else "usulan"}</text>')
 
-    # panel peringkat
+    # baris peringkat: satu baris penuh di bawah chart, sel simetris
     baris = sorted(urut, key=lambda x: -statistics.mean(data[x]))
-    tinggi_panel = 56 + 30 * len(baris)
-    bagian.append(f'<rect x="{PANEL_X}" y="{PANEL_Y}" width="{W - 60 - PANEL_X}" '
-                  f'height="{tinggi_panel}" rx="10" fill="#161b22" stroke="{GRID}"/>')
-    bagian.append(f'<text x="{PANEL_X + 18}" y="{PANEL_Y + 34}" font-family="{MONO}" '
-                  f'font-size="17" font-weight="700" fill="{FG}">Peringkat macro F1</text>')
-    for k, s in enumerate(baris):
-        yy = PANEL_Y + 64 + k * 30
-        m = statistics.mean(data[s])
+    sel = (KANAN - KIRI) / len(baris)
+    bagian.append(f'<g class="anim rowHead">'
+                  f'<line x1="{KIRI}" y1="{BARIS_Y - 24}" x2="{KANAN}" y2="{BARIS_Y - 24}" '
+                  f'stroke="{GRID}" stroke-width="1"/>'
+                  f'<text x="{W / 2}" y="{BARIS_Y - 38}" text-anchor="middle" '
+                  f'font-family="{MONO}" font-size="16" fill="{DIM}">'
+                  f'per\u00adangkat macro F1</text></g>'.replace("per\u00adangkat", "peringkat"))
+    for k, s_ in enumerate(baris):
+        m = statistics.mean(data[s_])
+        cxk = KIRI + sel * (k + 0.5)
+        warna = AMBER if s_ == "S1" else (BIRU if s_ == "S5" else FG)
         bagian.append(f'<g class="anim row{k}">'
-                      f'<text x="{PANEL_X + 18}" y="{yy}" font-family="{MONO}" font-size="17" '
-                      f'fill="{FG}">{k + 1}. {s}</text>'
-                      f'<text x="{W - 80}" y="{yy}" text-anchor="end" font-family="{MONO}" '
-                      f'font-size="17" fill="{DIM}">{f"{m:.4f}".replace(".", ",")}</text></g>')
+                      f'<text x="{cxk:.1f}" y="{BARIS_Y}" text-anchor="middle" '
+                      f'font-family="{MONO}" font-size="18" font-weight="700" fill="{warna}">'
+                      f'{k + 1}. {s_}</text>'
+                      f'<text x="{cxk:.1f}" y="{BARIS_Y + 26}" text-anchor="middle" '
+                      f'font-family="{MONO}" font-size="18" fill="{DIM}">'
+                      f'{f"{m:.4f}".replace(".", ",")}</text></g>')
 
     bagian.append(f'<g class="anim footIn">'
-                  f'<text x="60" y="{H - 34}" font-family="{MONO}" font-size="16" fill="{DIM}">'
-                  f'45 run · {jam:.1f} jam GPU · {epoch} epoch</text>'
-                  f'<text x="{W - 60}" y="{H - 34}" text-anchor="end" font-family="{MONO}" '
-                  f'font-size="16" fill="{DIM}">sumber: hasil/results/</text></g>')
+                  f'<text x="{W / 2}" y="{FOOTER_Y}" text-anchor="middle" '
+                  f'font-family="{MONO}" font-size="16" fill="{DIM}">'
+                  f'45 run · {jam:.1f} jam GPU · {epoch} epoch · '
+                  f'angka dihitung dari hasil/results/</text></g>')
     bagian.append("</svg>\n")
 
     # --- penjaga tata letak ---
-    assert PANEL_X > KANAN + 20, "panel peringkat menutupi area plot"
-    assert H - 34 > BAWAH + 54 + 10, "catatan kaki terlalu dekat dengan label sumbu"
-    luas_titik = geser_titik * 4 + 4.6
-    assert luas_titik < lebar_bar / 2 + 8, "titik melebar keluar kolom batang"
+    assert KIRI == W - KANAN, "margin kiri dan kanan tidak simetris"
+    assert geser_titik * 4 + 4.6 < (KANAN - KIRI) / len(urut) / 2, "titik melebar keluar kolom"
+    assert SKEN_Y > BAWAH + 20 and SD_Y > SKEN_Y + 16, "label sumbu terlalu dekat dengan chart"
+    assert BARIS_Y - 38 > SD_Y + 30, "judul baris peringkat terlalu dekat dengan label sumbu"
+    assert FOOTER_Y > BARIS_Y + 26 + 30 and FOOTER_Y < H - 20, "catatan kaki bertabrakan"
 
     os.makedirs(os.path.dirname(KELUAR), exist_ok=True)
     with open(KELUAR, "w", encoding="utf-8") as fh:

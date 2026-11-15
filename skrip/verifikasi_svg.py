@@ -82,7 +82,8 @@ def main():
         cek(f"angka {s}", f"{m:.4f}".replace(".", ",") in gabung and f"± {sd:.4f}".replace(".", ",") in gabung)
     baris_harap = [f"{k+1}. {s}" for k, s in enumerate(sorted(urut, key=lambda x: -statistics.mean(data[x])))]
     for b in baris_harap:
-        cek(f"panel {b}", b in gabung)
+        cek(f"baris peringkat {b}", b in gabung)
+    cek("judul baris peringkat", "peringkat macro f1" in gabung.lower())
 
     # --- 2. geometri: batang & titik ---
     bar = [r for r in akar.iter("{http://www.w3.org/2000/svg}rect")
@@ -147,6 +148,34 @@ def main():
     for kata in ("bob", "pulse", "float", "blink", "shake"):
         cek(f"tidak ada gerak idle '{kata}'", kata not in svg)
     cek("menghormati prefers-reduced-motion", "prefers-reduced-motion" in svg)
+
+    # --- 2b. tata letak: simetri & tabrakan teks (lebar diperkirakan) ---
+    cek("margin kiri = margin kanan", sv.KIRI == sv.W - sv.KANAN,
+        f"(kiri {sv.KIRI}, kanan {sv.W - sv.KANAN})")
+    cek("plot memakai lebar penuh", (sv.KANAN - sv.KIRI) >= sv.W - 2 * sv.KIRI)
+
+    lebar = lambda teks, ukuran, mono=True: len(teks) * ukuran * (0.60 if mono else 0.54)
+    # sel peringkat: 5 sel sama lebar, teksnya harus masuk ke selnya
+    sel = (sv.KANAN - sv.KIRI) / 5
+    for k, b in enumerate(baris_harap):
+        nilai_teks = f"{statistics.mean(data[b.split('. ')[1]]):.4f}".replace(".", ",")
+        cek(f"sel {b} muat", max(lebar(b, 18), lebar(nilai_teks, 18)) < sel - 10,
+            f"(teks {max(lebar(b, 18), lebar(nilai_teks, 18)):.0f} px, sel {sel:.0f} px)")
+    # judul, subjudul, catatan kaki harus muat di kanvas
+    for teks_panjang, ukuran, mono in (("Macro F1 pada data uji", 36, False),
+                                       ("45 run · 5 skenario × 9 seed · batang = rerata, titik = tiap run", 20, False),
+                                       ("45 run · 84.0 jam GPU · 1155 epoch · angka dihitung dari hasil/results/", 16, True)):
+        cek(f"teks muat di kanvas: {teks_panjang[:24]}…", lebar(teks_panjang, ukuran, mono) < sv.W - 80,
+            f"({lebar(teks_panjang, ukuran, mono):.0f} px)")
+    # urutan vertikal tidak boleh bertumpuk
+    cek("subjudul di atas area plot", 102 + 20 < sv.ATAS, f"(subjudul 122 vs plot {sv.ATAS})")
+    cek("label skenario & SD punya napas", sv.SKEN_Y > sv.BAWAH + 20 and sv.SD_Y > sv.SKEN_Y + 16,
+        f"(skenario {sv.SKEN_Y}, SD {sv.SD_Y}, chart bawah {sv.BAWAH})")
+    cek("label sumbu tidak sesak dengan baris peringkat", sv.SD_Y + 30 < sv.BARIS_Y - 38,
+        f"(SD {sv.SD_Y} vs judul peringkat {sv.BARIS_Y - 38})")
+    cek("baris peringkat di atas catatan kaki", sv.BARIS_Y + 26 + 10 < sv.FOOTER_Y,
+        f"({sv.BARIS_Y + 36} vs {sv.FOOTER_Y})")
+    cek("catatan kaki muat di kanvas", sv.FOOTER_Y < sv.H - 10, f"({sv.FOOTER_Y} vs {sv.H})")
 
     # --- laporan ---
     print(f"SVG          : {os.path.getsize(SVG_PATH)/1024:.1f} KB · {len(titik)} titik · "
