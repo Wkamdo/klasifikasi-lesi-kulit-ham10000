@@ -2,7 +2,6 @@
 
 <img src="figur/animasi_hasil.gif" width="820" alt="Animasi hasil: batang rerata macro F1 per skenario, titik menandakan tiap run">
 
-<sub>Versi MP4 12 detik (lebih halus, 30 fps): <a href="figur/animasi_hasil.mp4">figur/animasi_hasil.mp4</a> — animasi ini dibuat dari 45 berkas <code>hasil.json</code>, bukan digambar manual.</sub>
 
 # Klasifikasi 7 Kelas Lesi Kulit
 
@@ -120,6 +119,7 @@ make test                            # menjalankan ketiga pemeriksaan di bawah s
 python3 skrip/verifikasi_metrik.py   # hitung ulang macro F1 & accuracy dari label prediksi → 45/45 lulus
 python3 skrip/ringkas_hasil.py       # reproduksi tabel agregat di atas
 python3 skrip/verifikasi_angka_figur.py  # cek tiap angka di animasi == hitung ulang dari prediksi mentah
+python3 skrip/verifikasi_piksel_figur.py # cek posisi setiap titik di gambar == nilai run-nya (piksel)
 python3 skrip/buat_animasi.py        # membuat ulang figur/animasi_hasil.gif + .mp4 dari 45 berkas hasil.json
 ```
 

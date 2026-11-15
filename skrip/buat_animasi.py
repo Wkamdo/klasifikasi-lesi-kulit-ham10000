@@ -35,6 +35,13 @@ FONT_R = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 FONT_M = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
 Y0, Y1 = 0.55, 0.72
 
+# geometri plot — dipakai juga oleh skrip/verifikasi_angka_figur.py dan uji piksel,
+# supaya posisi titik tidak pernah dihitung dengan rumus yang berbeda.
+KIRI, KANAN_PLOT = 110, 860      # kanan ditarik masuk: panel peringkat dapat margin sendiri
+ATAS, BAWAH = 150, 720 - 150
+PANEL_X = 890                    # panel peringkat di margin kanan, tidak menutup data
+PANEL_Y = 34
+
 # 360 frame @30 fps = 12 detik
 F_AWAL = 20        # judul muncul
 F_BAR = 100        # batang tumbuh        (0,67 -> 4,00 s)
@@ -88,7 +95,7 @@ def bingkai(data, urut, t, jam, epoch):
     dr.text((56, 84), "45 run · 5 skenario × 9 seed · batang = rerata, titik = tiap run",
             font=f_sub, fill=DIM + (a_judul,))
 
-    kiri, kanan, atas, bawah = 110, W - 90, 150, H - 150
+    kiri, kanan, atas, bawah = KIRI, KANAN_PLOT, ATAS, BAWAH
     tinggi = bawah - atas
     for v in (0.55, 0.58, 0.61, 0.64, 0.67, 0.70):
         y = bawah - (v - Y0) / (Y1 - Y0) * tinggi
@@ -148,15 +155,15 @@ def bingkai(data, urut, t, jam, epoch):
     # --- panel peringkat (kanan atas) ---
     if t_tab > 0:
         al = int(255 * t_tab)
-        px = kanan - 320
-        pb = 44 + 27 * len(urut) + 34
-        dr.rounded_rectangle([px, 34, kanan, pb], radius=10,
+        px = PANEL_X
+        pb = PANEL_Y + 48 + 27 * len(urut)
+        dr.rounded_rectangle([px, PANEL_Y, W - 60, pb], radius=10,
                              fill=(22, 27, 34, int(235 * t_tab)), outline=GRID + (al,))
-        dr.text((px + 18, 48), "Peringkat macro F1", font=f_sum, fill=FG + (al,))
+        dr.text((px + 18, PANEL_Y + 14), "Peringkat macro F1", font=f_sum, fill=FG + (al,))
         for k, s in enumerate(sorted(urut, key=lambda x: -statistics.mean(data[x]))):
             m = statistics.mean(data[s])
-            dr.text((px + 18, 82 + k * 27), f"{k + 1}. {s}", font=f_sum, fill=FG + (al,))
-            dr.text((px + 260, 82 + k * 27), f"{m:.4f}".replace(".", ","), font=f_sum, fill=DIM + (al,))
+            dr.text((px + 18, PANEL_Y + 48 + k * 27), f"{k + 1}. {s}", font=f_sum, fill=FG + (al,))
+            dr.text((px + 250, PANEL_Y + 48 + k * 27), f"{m:.4f}".replace(".", ","), font=f_sum, fill=DIM + (al,))
 
     # --- kartu penutup ---
     if t_akh > 0:
