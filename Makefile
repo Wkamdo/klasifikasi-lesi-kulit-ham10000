@@ -1,6 +1,6 @@
-.PHONY: test verifikasi agregat animasi
+.PHONY: test verifikasi agregat angka animasi
 
-test: verifikasi agregat animasi   ## semua pemeriksaan repo (stdlib saja, tanpa instalasi)
+test: verifikasi agregat angka animasi   ## semua pemeriksaan repo (stdlib saja, tanpa instalasi)
 
 verifikasi:            ## hitung ulang metrik 45 run dari label prediksi (harus 45/45)
 	python3 skrip/verifikasi_metrik.py
@@ -8,5 +8,8 @@ verifikasi:            ## hitung ulang metrik 45 run dari label prediksi (harus 
 agregat:               ## reproduksi tabel agregat (Bab IV) dari hasil.json
 	python3 skrip/ringkas_hasil.py
 
-animasi:               ## regenerate figur/animasi_hasil.gif dari hasil.json (deterministik)
+angka:                 ## cek angka yang digambar di animasi == hitungan ulang dari prediksi mentah
+	python3 skrip/verifikasi_angka_figur.py
+
+animasi:               ## regenerate figur/animasi_hasil.gif + .mp4 dari hasil.json (deterministik)
 	python3 skrip/buat_animasi.py

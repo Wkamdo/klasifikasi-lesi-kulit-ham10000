@@ -1,6 +1,8 @@
 <div align="center">
 
-<img src="figur/animasi_hasil.gif" width="720" alt="Animasi hasil: batang rerata macro F1 per skenario, titik menandakan tiap run">
+<img src="figur/animasi_hasil.gif" width="820" alt="Animasi hasil: batang rerata macro F1 per skenario, titik menandakan tiap run">
+
+<sub>Versi MP4 12 detik (lebih halus, 30 fps): <a href="figur/animasi_hasil.mp4">figur/animasi_hasil.mp4</a> — animasi ini dibuat dari 45 berkas <code>hasil.json</code>, bukan digambar manual.</sub>
 
 # Klasifikasi 7 Kelas Lesi Kulit
 
@@ -97,7 +99,7 @@ kode/      notebook Colab SEL 0-8 · skripsi_run.py (worker) · split_lesi.py (p
 split/     train.txt · val.txt · test.txt · split.json          (split beku level lesi)
 sampel/    28 citra contoh (4 per kelas, dari testing set) + MANIFEST.csv + SHA256SUMS
 hasil/     results/S1..S5/seed_*/hasil.json + history.csv · hasil_statistik.json · auc_per_skenario.json
-figur/     confusion matrix · kurva pelatihan · Grad-CAM · perbandingan literatur
+figur/     animasi_hasil.gif/.mp4 + animasi_angka.json · confusion matrix · kurva · Grad-CAM
 skrip/     verifikasi_metrik.py · ringkas_hasil.py · ambil_sampel.py
 ```
 
@@ -117,7 +119,8 @@ Hanya butuh pustaka standar Python 3:
 make test                            # menjalankan ketiga pemeriksaan di bawah sekaligus
 python3 skrip/verifikasi_metrik.py   # hitung ulang macro F1 & accuracy dari label prediksi → 45/45 lulus
 python3 skrip/ringkas_hasil.py       # reproduksi tabel agregat di atas
-python3 skrip/buat_animasi.py        # membuat ulang figur/animasi_hasil.gif dari 45 berkas hasil.json
+python3 skrip/verifikasi_angka_figur.py  # cek tiap angka di animasi == hitung ulang dari prediksi mentah
+python3 skrip/buat_animasi.py        # membuat ulang figur/animasi_hasil.gif + .mp4 dari 45 berkas hasil.json
 ```
 
 `verifikasi_metrik.py` menghitung sendiri metrik dari `y_true_test` / `y_pred_test`, lalu
