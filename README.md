@@ -114,6 +114,7 @@ skrip/     verifikasi_metrik.py · ringkas_hasil.py · ambil_sampel.py
 Hanya butuh pustaka standar Python 3:
 
 ```bash
+make test                            # menjalankan ketiga pemeriksaan di bawah sekaligus
 python3 skrip/verifikasi_metrik.py   # hitung ulang macro F1 & accuracy dari label prediksi → 45/45 lulus
 python3 skrip/ringkas_hasil.py       # reproduksi tabel agregat di atas
 python3 skrip/buat_animasi.py        # membuat ulang figur/animasi_hasil.gif dari 45 berkas hasil.json
