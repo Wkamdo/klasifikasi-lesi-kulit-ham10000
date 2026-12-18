@@ -22,7 +22,10 @@ if "META_CSV" not in globals():
         "Jalankan SEL 1 dulu, baru SEL 2.")
 
 # --- 2.1 Baca metadata -------------------------------------------------------
-meta = pd.read_csv(META_CSV)
+# Dataverse menyimpan metadata berdelimiter TAB; berkas hasil SEL 0 sudah CSV.
+with open(META_CSV, encoding="utf-8") as _mf:
+    _sep = "\t" if "\t" in _mf.readline() else ","
+meta = pd.read_csv(META_CSV, sep=_sep)
 print("metadata:", meta.shape, "| kolom:", list(meta.columns))
 meta["image_id"] = meta["image_id"].astype(str)
 meta["lesion_id"] = meta["lesion_id"].astype(str)

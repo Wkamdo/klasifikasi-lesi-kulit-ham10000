@@ -8,10 +8,10 @@ Pakai:
 
 Output: tabel siap tempel ke Tabel 3.2 + pemeriksaan kebocoran.
 """
-import argparse, csv, collections, random, sys
+import argparse, csv, collections, os, random, sys
 
-CSV = ('/home/alba/KLASIFIKASI MULTI-KELAS KULIT KANKER MELANOMA MENGGUNAKAN '
-       'ARKSITEKTUR CNN(EFICCIENTENT) DENGAN EXPLAINABLE AI/dataset/HAM10000_metadata.csv')
+CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'dataset',
+                   'HAM10000_metadata.csv')
 CLASSES = ['akiec', 'bcc', 'bkl', 'df', 'mel', 'nv', 'vasc']
 
 
@@ -25,6 +25,8 @@ def main():
                     help='tulis lesion_id per subset ke DIR/<subset>.txt')
     a = ap.parse_args()
     test_frac = round(1.0 - a.train - a.val, 10)
+    if not os.path.exists(a.csv):
+        ap.error('berkas metadata tidak ditemukan: %s (pakai --csv PATH)' % a.csv)
 
     rows = list(csv.DictReader(open(a.csv, encoding='utf-8')))
     les_dx = {}                      # lesion_id -> kelas (asumsi 1 lesi 1 diagnosis)
@@ -95,7 +97,7 @@ def main():
         print('  Metrik kelas ini punya interval kepercayaan sangat lebar -> sebut sebagai limitasi.')
 
     if a.dump:
-        import os, json
+        import json
         os.makedirs(a.dump, exist_ok=True)
         for k in ('train', 'val', 'test'):
             with open(os.path.join(a.dump, k + '.txt'), 'w') as f:

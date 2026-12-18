@@ -99,7 +99,8 @@ persen — testing set didominasi nv (684 dari 1.014 citra), jadi accuracy bukan
 ## Struktur repositori
 
 ```
-kode/      notebook Colab SEL 0-8 · skripsi_run.py (worker) · split_lesi.py (pembuat split)
+kode/      notebook Google Colab SEL 0-9 · skripsi_run.py (worker) · split_lesi.py (pembuat split)
+           sel0_dataset.py (pengunduh dataset, logika sama dengan blok SEL 0 notebook)
 split/     train.txt · val.txt · test.txt · split.json          (split beku level lesi)
 sampel/    28 citra contoh (4 per kelas, dari testing set) + MANIFEST.csv + SHA256SUMS
 hasil/     results/S1..S5/seed_*/hasil.json + history.csv · hasil_statistik.json · auc_per_skenario.json
@@ -109,11 +110,14 @@ skrip/     verifikasi_metrik.py · ringkas_hasil.py · ambil_sampel.py
 
 ## Cara pakai
 
-```bash
-# 1. dataset: unduh HAM10000 dari Harvard Dataverse (SEL 0 notebook menyediakan jalur otomatis)
-# 2. buka kode/SKRIPSI_pelatihan.ipynb di Google Colab, runtime GPU T4
-#    jalankan SEL 0 → 1 → 2 (praproses + cache) → 3 (smoke test) → 4 (45 run) → 5 → 6 → 7
-```
+1. Salin tiga berkas split dari folder `split/` ke `MyDrive/SKRIPSI_LESI_KULIT/split_seed42/`
+   (`train.txt`, `val.txt`, `test.txt`; sha256-nya diperiksa di SEL 0).
+2. Buka `kode/SKRIPSI_pelatihan.ipynb` di Google Colab, runtime GPU T4.
+3. Jalankan SEL 0 → 9 berurutan. SEL 0 me-mount Drive, memverifikasi split, memulihkan hasil
+   sesi sebelumnya, lalu — bila `dataset/` di Drive belum lengkap — mengunduh HAM10000 dari
+   Harvard Dataverse (DOI 10.7910/DVN/DBW86T) dan mengonversi metadata `.tab` menjadi
+   `HAM10000_metadata.csv`. SEL 1 setup & cek dataset, SEL 2 praproses + cache, SEL 3 smoke
+   test, SEL 4 pelatihan 45 run, SEL 5–9 statistik, Grad-CAM, visualisasi, AUC, pengemasan.
 
 ## Verifikasi tanpa melatih ulang
 

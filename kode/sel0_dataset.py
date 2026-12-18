@@ -5,9 +5,16 @@
 # @markdown Kalau dataset HAM10000 belum ada di Drive, jalankan sel ini untuk
 # @markdown mengunduhnya otomatis dari repositori publik Harvard Dataverse
 # @markdown (DOI: 10.7910/DVN/DBW86T). Kalau sudah ada, sel ini langsung selesai.
+#
+# Catatan teknis:
+#   - Dataverse menolak User-Agent bawaan Python-urllib (HTTP 403) -> dipakai
+#     header User-Agent peramban pada setiap permintaan.
+#   - Metadata aslinya HAM10000_metadata.tab (delimiter TAB) -> dikonversi ke
+#     HAM10000_metadata.csv berkoma supaya SEL 2 bisa membacanya langsung.
 
 import os
 import sys
+import csv
 import json
 import shutil
 import zipfile
@@ -38,39 +45,49 @@ os.makedirs(DATASET_DIR, exist_ok=True)
 META = os.path.join(DATASET_DIR, "HAM10000_metadata.csv")
 P1 = os.path.join(DATASET_DIR, "HAM10000_images_part_1")
 P2 = os.path.join(DATASET_DIR, "HAM10000_images_part_2")
+N_CITRA = 10015
 
-sudah_ada = (os.path.exists(META)
-             and os.path.isdir(P1) and len(os.listdir(P1)) > 0
-             and os.path.isdir(P2) and len(os.listdir(P2)) > 0)
 
-if sudah_ada:
-    n1 = sum(len(f) for _, _, f in os.walk(P1))
-    n2 = sum(len(f) for _, _, f in os.walk(P2))
-    print("Dataset sudah ada di Drive.")
-    print(f"  HAM10000_images_part_1: {n1} file")
-    print(f"  HAM10000_images_part_2: {n2} file")
-    print(f"  total: {n1+n2} (seharusnya 10.015)")
+def hitung_jpg(folder):
+    if not os.path.isdir(folder):
+        return 0
+    return sum(1 for f in os.listdir(folder) if f.lower().endswith(".jpg"))
+
+
+n_ada = hitung_jpg(P1) + hitung_jpg(P2)
+if os.path.exists(META) and n_ada == N_CITRA:
+    print("Dataset sudah ada di Drive:", n_ada, "citra")
+    print("  metadata:", META)
     print("\nTidak perlu unduh. Lanjut ke SEL 1.")
     raise SystemExit(0)
 
-print("Dataset belum ada. Mengunduh dari Harvard Dataverse (DOI: 10.7910/DVN/DBW86T)...")
+print("Dataset belum lengkap (%d/%d citra). Mengunduh dari Harvard Dataverse "
+      "(DOI: 10.7910/DVN/DBW86T)..." % (n_ada, N_CITRA))
 
-DATASET_DOI = "doi:10.7910/DVN/DBW86T"
+UA = {"User-Agent": "Mozilla/5.0 (kompatibel; sel0_dataset skripsi)"}
 API = "https://dataverse.harvard.edu/api"
 
+
+def dv_baca(url, timeout=900):
+    req = urllib.request.Request(url, headers=UA)
+    return urllib.request.urlopen(req, timeout=timeout)
+
+
 # --- 1. Ambil daftar berkas dari API Dataverse -------------------------------
-url_meta = f"{API}/datasets/:persistentId/?persistentId={DATASET_DOI}"
-with urllib.request.urlopen(url_meta, timeout=120) as r:
+url_meta = API + "/datasets/:persistentId/?persistentId=doi:10.7910/DVN/DBW86T"
+with dv_baca(url_meta, timeout=120) as r:
     info = json.load(r)
 files = info["data"]["latestVersion"]["files"]
-by_name = {f["dataFile"]["filename"]: f["dataFile"]["id"] for f in files}
-print("Jumlah berkas di Dataverse:", len(by_name))
+peta = {f["dataFile"]["filename"]: f["dataFile"]["id"] for f in files}
+print("Jumlah berkas di Dataverse:", len(peta))
+
 
 def cari(pola):
-    for nama in by_name:
+    for nama in peta:
         if pola in nama.lower():
             return nama
     return None
+
 
 nama_meta = cari("metadata")
 nama_p1 = cari("part_1") or cari("part1")
@@ -79,20 +96,42 @@ print("  metadata :", nama_meta)
 print("  part 1   :", nama_p1)
 print("  part 2   :", nama_p2)
 if not (nama_meta and nama_p1 and nama_p2):
-    raise SystemExit("Berkas HAM10000 tidak lengkap di Dataverse: " + str(sorted(by_name)))
+    raise SystemExit("Berkas HAM10000 tidak lengkap di Dataverse: " + str(sorted(peta)))
 
-# --- 2. Unduh berkas ----------------------------------------------------------
+
+# --- 2. Unduh (ke .part lalu rename supaya tidak pernah setengah jadi) -------
 def unduh(nama, tujuan):
-    fid = by_name[nama]
-    url = f"{API}/access/datafile/{fid}?gbrecs=true"
+    tmp = tujuan + ".part"
     print("  mengunduh", nama, "->", tujuan)
-    urllib.request.urlretrieve(url, tujuan)
+    with dv_baca(API + "/access/datafile/" + str(peta[nama])) as r, \
+            open(tmp, "wb") as f:
+        while True:
+            blok = r.read(1 << 20)
+            if not blok:
+                break
+            f.write(blok)
+    os.replace(tmp, tujuan)
 
-unduh(nama_meta, META)
-for nama_zip, folder in [(nama_p1, P1), (nama_p2, P2)]:
+
+# --- 3. Metadata: .tab (TAB) -> HAM10000_metadata.csv (koma) -----------------
+tab_path = os.path.join(DATASET_DIR, nama_meta)
+unduh(nama_meta, tab_path)
+with open(tab_path, newline="", encoding="utf-8") as fi, \
+        open(META, "w", newline="", encoding="utf-8") as fo:
+    rd = csv.reader(fi, delimiter="\t")
+    wr = csv.writer(fo)
+    for baris in rd:
+        wr.writerow(baris)
+os.remove(tab_path)
+print("  metadata ->", META)
+
+# --- 4. Citra: dua arsip zip datar (5.000 + 5.015 jpg) -----------------------
+for nama_zip, folder, target in ((nama_p1, P1, 5000), (nama_p2, P2, 5015)):
+    if hitung_jpg(folder) >= target:
+        print("  " + os.path.basename(folder) + " sudah ada -> dilewati")
+        continue
     zpath = os.path.join(DATASET_DIR, nama_zip)
     unduh(nama_zip, zpath)
-    print("  mengekstrak", nama_zip)
     os.makedirs(folder, exist_ok=True)
     with zipfile.ZipFile(zpath) as z:
         z.extractall(folder)
@@ -105,28 +144,16 @@ for nama_zip, folder in [(nama_p1, P1), (nama_p2, P2)]:
                 dst = os.path.join(folder, f)
                 if os.path.abspath(src) != os.path.abspath(dst):
                     shutil.move(src, dst)
+    print("  " + os.path.basename(folder) + ":", hitung_jpg(folder), "jpg")
 
-# --- 3. Verifikasi ------------------------------------------------------------
+# --- 5. Verifikasi ------------------------------------------------------------
 print("\n" + "=" * 70)
 print("VERIFIKASI DATASET")
 print("=" * 70)
 print("  metadata :", "ADA" if os.path.exists(META) else "TIDAK ADA", META)
-for label, p in [("part_1", P1), ("part_2", P2)]:
-    if os.path.isdir(p):
-        n = sum(len(f) for _, _, f in os.walk(p))
-        print(f"  {label}   : {n} file citra")
-    else:
-        print(f"  {label}   : TIDAK ADA")
-
-# fallback: cari semua jpg kalau part_1/part_2 tidak terbentuk
-if not (os.path.isdir(P1) and os.path.isdir(P2)):
-    semua = []
-    for dirpath, _, filenames in os.walk(DATASET_DIR):
-        semua += [f for f in filenames if f.lower().endswith(".jpg")]
-    print(f"\n  (fallback) total .jpg ditemukan: {len(semua)}")
-    if len(semua) >= 10000:
-        print("  Citra lengkap, tapi strukturnya belum part_1/part_2.")
-        print("  SEL 1 sudah bisa menemukan citra lewat penelusuran rekursif —")
-        print("  jadi lanjut saja ke SEL 1.")
-
+print("  part_1   :", hitung_jpg(P1), "file citra")
+print("  part_2   :", hitung_jpg(P2), "file citra")
+n_total = hitung_jpg(P1) + hitung_jpg(P2)
+assert n_total == N_CITRA, "jumlah citra %d != %d — ulangi SEL 0" % (n_total, N_CITRA)
+print("  total    :", n_total, "(sesuai HAM10000: 5.000 + 5.015)")
 print("\nSEL 0 SELESAI. Lanjut ke SEL 1.")
