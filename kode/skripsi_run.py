@@ -387,7 +387,7 @@ def kelola_bobot(skenario_id, dir_out, akar, f1_sekarang):
 
     Hanya bobot S5 terbaik yang tinggal di results/ karena SEL 6 (Grad-CAM)
     memuatnya lewat bangun_model() + load_weights(). Bobot run lain (337 MB
-    masing-masing) langsung dibuang supaya /kaggle/working tidak meledak.
+    masing-masing) langsung dibuang supaya /content tidak meledak.
     """
     p_w = os.path.join(dir_out, "model.weights.h5")
     simpan = putuskan_simpan_bobot(skenario_id, dir_out, akar, f1_sekarang,
@@ -497,11 +497,11 @@ def jalankan(skenario_id, seed, epochs, dir_cache, dir_out, tag, akar=None):
                               labels=list(range(len(CLASSES))), zero_division=0))
     test_acc = float(_acc(y_true_te, y_pred))
 
-    # --- simpan model hanya kalau dipakai (hemat ~337 MB/run di /kaggle/working) ---
+    # --- simpan model hanya kalau dipakai (hemat ~337 MB/run di /content) ---
     # ModelCheckpoint menulis model.weights.h5 tiap epoch terbaik. Setelah fit selesai,
     # EarlyStopping sudah mengembalikan bobot epoch terbaik ke memori, jadi berkas itu
     # tidak diperlukan lagi — kecuali sebagai sumber model untuk SEL 6 (Grad-CAM), yang
-    # hanya memakai S5 terbaik. Tanpa pemangkasan ini 45 run = ~15 GB di /kaggle/working.
+    # hanya memakai S5 terbaik. Tanpa pemangkasan ini 45 run = ~15 GB di /content.
     # Bobot S5 terbaik TIDAK dihapus: SEL 6 memuatnya lewat bangun_model()+load_weights.
     kelola_bobot(skenario_id, dir_out, akar, macro_f1_terbaik)
 
@@ -543,7 +543,7 @@ def main(argv=None):
                     help="uji 4 fungsi loss lalu keluar (tanpa GPU)")
     ap.add_argument("--epochs", type=int, default=EPOCHS)
     ap.add_argument("--root", default=os.environ.get(
-        "SKRIPSI_ROOT", "/kaggle/working/SKRIPSI_LESI_KULIT"))
+        "SKRIPSI_ROOT", "/content/SKRIPSI_LESI_KULIT"))
     ap.add_argument("--out", default=None, help="folder hasil (default results/Sx/seed_n)")
     ap.add_argument("--tag", default=None, help="tag cache (default: deteksi otomatis)")
     args = ap.parse_args(argv)

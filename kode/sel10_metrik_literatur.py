@@ -10,7 +10,7 @@ Keluaran:
   metrik_literatur_agregat.csv   rata-rata ± SD per skenario
   (dicetak) tabel per kelas skenario utama + analisis pasangan salah klasifikasi
 
-Pemakaian di Kaggle/Colab:
+Pemakaian di Google Colab:
   ROOT = direktori yang memuat results/S*/seed_*/hasil.json
   python sel10_metrik_literatur.py [ROOT]
 """

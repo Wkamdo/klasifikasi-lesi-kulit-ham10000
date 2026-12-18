@@ -1,17 +1,17 @@
 # =============================================================================
 #  SEL 0 — AMBIL DATASET (jalankan sekali, SEBELUM SEL 1)
 # =============================================================================
-# @title SEL 0 — Unduh HAM10000 (sekali saja, ~2-3 GB)
+# @title SEL 0 — Unduh HAM10000 dari Harvard Dataverse (sekali saja, ~2-3 GB)
 # @markdown Kalau dataset HAM10000 belum ada di Drive, jalankan sel ini untuk
-# @markdown mengunduhnya otomatis. Kalau sudah ada, sel ini langsung selesai.
-# @markdown
-# @markdown Butuh akun Kaggle: unduh `kaggle.json` dari
-# @markdown kaggle.com > Settings > API > Create New Token, lalu upload saat diminta.
+# @markdown mengunduhnya otomatis dari repositori publik Harvard Dataverse
+# @markdown (DOI: 10.7910/DVN/DBW86T). Kalau sudah ada, sel ini langsung selesai.
 
 import os
 import sys
 import json
 import shutil
+import zipfile
+import urllib.request
 
 IN_COLAB = "google.colab" in sys.modules
 
@@ -53,82 +53,60 @@ if sudah_ada:
     print("\nTidak perlu unduh. Lanjut ke SEL 1.")
     raise SystemExit(0)
 
-print("Dataset belum ada. Mulai proses unduh...")
+print("Dataset belum ada. Mengunduh dari Harvard Dataverse (DOI: 10.7910/DVN/DBW86T)...")
 
-# --- 1. Pasang kaggle CLI ----------------------------------------------------
-if IN_COLAB:
-    os.system("pip -q install -U kaggle")
+DATASET_DOI = "doi:10.7910/DVN/DBW86T"
+API = "https://dataverse.harvard.edu/api"
 
-# --- 2. Siapkan kredensial ---------------------------------------------------
-KAGGLE_DIR = os.path.expanduser("~/.kaggle")
-os.makedirs(KAGGLE_DIR, exist_ok=True)
-KJ = os.path.join(KAGGLE_DIR, "kaggle.json")
+# --- 1. Ambil daftar berkas dari API Dataverse -------------------------------
+url_meta = f"{API}/datasets/:persistentId/?persistentId={DATASET_DOI}"
+with urllib.request.urlopen(url_meta, timeout=120) as r:
+    info = json.load(r)
+files = info["data"]["latestVersion"]["files"]
+by_name = {f["dataFile"]["filename"]: f["dataFile"]["id"] for f in files}
+print("Jumlah berkas di Dataverse:", len(by_name))
 
-if not os.path.exists(KJ):
-    # coba ambil dari Drive dulu (kalau pernah disimpan)
-    kj_drive = os.path.join(DRIVE_ROOT, "kaggle.json")
-    if os.path.exists(kj_drive):
-        shutil.copy(kj_drive, KJ)
-        print("kaggle.json diambil dari Drive.")
-    elif IN_COLAB:
-        from google.colab import files
-        print("\nUpload file kaggle.json (dari kaggle.com > Settings > API):")
-        up = files.upload()
-        if not up:
-            raise SystemExit("kaggle.json tidak diupload.")
-        nama = next(iter(up))
-        shutil.copy(nama, KJ)
-        shutil.copy(KJ, kj_drive)   # simpan ke Drive untuk lain kali
-        print("kaggle.json disimpan (juga ke Drive).")
-    else:
-        raise SystemExit("Letakkan kaggle.json di " + KJ)
+def cari(pola):
+    for nama in by_name:
+        if pola in nama.lower():
+            return nama
+    return None
 
-os.chmod(KJ, 0o600)
+nama_meta = cari("metadata")
+nama_p1 = cari("part_1") or cari("part1")
+nama_p2 = cari("part_2") or cari("part2")
+print("  metadata :", nama_meta)
+print("  part 1   :", nama_p1)
+print("  part 2   :", nama_p2)
+if not (nama_meta and nama_p1 and nama_p2):
+    raise SystemExit("Berkas HAM10000 tidak lengkap di Dataverse: " + str(sorted(by_name)))
 
-# Token format baru Kaggle (KGAT_...) dibaca CLI dari variabel lingkungan,
-# bukan dari kaggle.json.
-try:
-    _k = json.load(open(KJ)).get("key", "")
-except Exception:
-    _k = ""
-if _k.startswith("KGAT_"):
-    os.environ["KAGGLE_API_TOKEN"] = _k
-    print("Token Kaggle format baru terdeteksi (KGAT_).")
+# --- 2. Unduh berkas ----------------------------------------------------------
+def unduh(nama, tujuan):
+    fid = by_name[nama]
+    url = f"{API}/access/datafile/{fid}?gbrecs=true"
+    print("  mengunduh", nama, "->", tujuan)
+    urllib.request.urlretrieve(url, tujuan)
 
-# --- 3. Unduh -----------------------------------------------------------------
-print("\nMengunduh dataset HAM10000 dari Kaggle (~2-3 GB)...")
-print("Dataset: kmader/skin-cancer-mnist-ham10000")
-kode = os.system(
-    f'kaggle datasets download -d kmader/skin-cancer-mnist-ham10000 '
-    f'-p "{DATASET_DIR}" --unzip'
-)
-if kode != 0:
-    raise SystemExit("Unduhan gagal. Cek kaggle.json dan koneksi.")
+unduh(nama_meta, META)
+for nama_zip, folder in [(nama_p1, P1), (nama_p2, P2)]:
+    zpath = os.path.join(DATASET_DIR, nama_zip)
+    unduh(nama_zip, zpath)
+    print("  mengekstrak", nama_zip)
+    os.makedirs(folder, exist_ok=True)
+    with zipfile.ZipFile(zpath) as z:
+        z.extractall(folder)
+    os.remove(zpath)
+    # ratakan bila di dalam zip masih ada subfolder
+    for root, _, fs in os.walk(folder):
+        for f in fs:
+            if f.lower().endswith(".jpg"):
+                src = os.path.join(root, f)
+                dst = os.path.join(folder, f)
+                if os.path.abspath(src) != os.path.abspath(dst):
+                    shutil.move(src, dst)
 
-# --- 4. Rapikan struktur ------------------------------------------------------
-print("\nMerapikan struktur folder...")
-# Kaggle menyimpan dalam berbagai bentuk; normalkan ke:
-#   dataset/HAM10000_metadata.csv
-#   dataset/HAM10000_images_part_1/*.jpg (atau bersubfolder kelas)
-#   dataset/HAM10000_images_part_2/*.jpg
-for dirpath, dirnames, filenames in os.walk(DATASET_DIR):
-    for f in filenames:
-        if f.lower() == "ham10000_metadata.csv":
-            if dirpath != DATASET_DIR:
-                shutil.move(os.path.join(dirpath, f), META)
-    # folder citra part_1 / part_2
-    for d in list(dirnames):
-        low = d.lower()
-        if "part_1" in low or "part1" in low:
-            if os.path.abspath(os.path.join(dirpath, d)) != os.path.abspath(P1):
-                if not os.path.exists(P1):
-                    shutil.move(os.path.join(dirpath, d), P1)
-        if "part_2" in low or "part2" in low:
-            if os.path.abspath(os.path.join(dirpath, d)) != os.path.abspath(P2):
-                if not os.path.exists(P2):
-                    shutil.move(os.path.join(dirpath, d), P2)
-
-# --- 5. Verifikasi ------------------------------------------------------------
+# --- 3. Verifikasi ------------------------------------------------------------
 print("\n" + "=" * 70)
 print("VERIFIKASI DATASET")
 print("=" * 70)

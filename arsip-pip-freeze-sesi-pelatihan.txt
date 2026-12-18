@@ -290,9 +290,6 @@ jupyter_server_terminals==0.5.4
 jupyterlab_pygments==0.3.0
 jupyterlab_widgets==3.0.17
 jupytext==1.19.6
-kaggle==2.2.5
-kagglehub==1.0.3
-kagglesdk==0.1.38
 keras==3.13.2
 keras-hub==0.26.0
 keras-nlp==0.26.0
